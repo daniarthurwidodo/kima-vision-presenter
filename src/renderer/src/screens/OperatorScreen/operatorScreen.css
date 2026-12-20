@@ -372,12 +372,34 @@ p {
 .media-bin {
   grid-area: media;
   display: grid;
+  position: relative;
+  box-sizing: border-box;
   grid-template-columns: var(--left-width) minmax(0, 1fr);
-  height: 170px;
+  grid-template-rows: minmax(0, 1fr);
+  /* Holds when the window shrinks after the bin was enlarged. */
+  max-height: 50vh;
   border-top: 1px solid var(--app-border);
 }
 
 .media-bin[hidden] { display: none; }
+
+.media-resizer {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 6px;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.media-resizer:hover,
+.media-resizer:active,
+.media-resizer:focus-visible {
+  outline: none;
+  background: var(--accent-9);
+}
 
 .media-side {
   display: flex;
@@ -391,6 +413,8 @@ p {
 
 .media-strip {
   display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
   align-items: flex-start;
   gap: var(--space-4);
   overflow: auto;

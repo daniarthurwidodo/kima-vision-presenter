@@ -99,3 +99,34 @@ test('gives every section its own id', async () => {
     await expect(window.locator(':is(header, main, aside, section, footer, fieldset):not([id])')).toHaveCount(0)
   })
 })
+
+test('resizes the media bin by dragging its top edge or with arrow keys, within limits', async () => {
+  await runApp(profile, async ({ window, errors }) => {
+    const bin = window.locator('#media-bin')
+    const handle = window.getByRole('separator', { name: 'Resize media' })
+    const height = async () => Math.round((await bin.boundingBox())?.height ?? 0)
+    const dragTo = async (offset: number) => {
+      const box = await handle.boundingBox()
+      if (!box) throw new Error('resize handle is not visible')
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+      await window.mouse.move(x, y)
+      await window.mouse.down()
+      await window.mouse.move(x, y + offset, { steps: 4 })
+      await window.mouse.up()
+    }
+
+    const initial = await height()
+    await dragTo(-60)
+    await expect.poll(height).toBeGreaterThan(initial + 50)
+    await handle.focus()
+    const dragged = await height()
+    await handle.press('ArrowDown')
+    await expect.poll(height).toBe(dragged - 20)
+
+    await dragTo(2000)
+    await expect.poll(height).toBe(120)
+    await dragTo(-2000)
+    await expect.poll(height).toBe(await window.evaluate(() => Math.round(innerHeight / 2)))
+    expect(errors).toEqual([])
+  })
+})

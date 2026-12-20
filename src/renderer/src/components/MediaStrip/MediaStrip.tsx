@@ -2,12 +2,22 @@ import { ConfirmButton } from '../../shared/ConfirmButton'
 import { ErrorMessage } from '../../shared/ErrorMessage'
 import { SlideCanvas } from '../../shared/SlideCanvas'
 import { useMedia } from './useMedia'
+import { useResizeHeight } from './useResizeHeight'
 
 export function MediaStrip() {
   const { isOpen, media, errorMessage, liveMediaId, showBackground, add, remove } = useMedia()
+  const { height, handleProps } = useResizeHeight()
 
   return (
-    <section id="media-bin" aria-label="Backgrounds" className="media-bin" hidden={!isOpen}>
+    <section id="media-bin" aria-label="Backgrounds" className="media-bin" style={{ height }} hidden={!isOpen}>
+      <div
+        className="media-resizer"
+        role="separator"
+        aria-orientation="horizontal"
+        aria-label="Resize media"
+        tabIndex={0}
+        {...handleProps}
+      />
       <div className="media-side">
         <h2 className="panel-title">Media</h2>
         <button type="button" className="list-item" onClick={() => void add()}>
