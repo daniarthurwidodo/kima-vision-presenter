@@ -1,7 +1,6 @@
-import { Container, Theme } from '@radix-ui/themes'
+import { Theme } from '@radix-ui/themes'
 import { MotionConfig } from 'motion/react'
-import { AppHeader } from './components/AppHeader/AppHeader'
-import { AppInfoStatus } from './components/AppInfoStatus/AppInfoStatus'
+import { HomeScreen } from './screens/HomeScreen/HomeScreen'
 import { APP_THEME } from './shared/theme'
 import { useTheme } from './shared/useTheme'
 
@@ -11,12 +10,7 @@ export function App() {
   return (
     <Theme {...APP_THEME} appearance={appearance}>
       <MotionConfig reducedMotion="user">
-        <Container asChild size="2" p="5">
-          <main>
-            <AppHeader />
-            <AppInfoStatus />
-          </main>
-        </Container>
+        <HomeScreen />
       </MotionConfig>
     </Theme>
   )

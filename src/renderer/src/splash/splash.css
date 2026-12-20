@@ -1,0 +1,34 @@
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-background);
+  color: var(--gray-12);
+  font-family: 'Poppins', sans-serif;
+}
+
+.typcn {
+  font-size: var(--font-size-9);
+  color: var(--accent-9);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--font-size-5);
+}
+
+progress {
+  width: 70%;
+  accent-color: var(--accent-9);
+}
+
+p {
+  margin: 0;
+  font-size: var(--font-size-2);
+  color: var(--gray-11);
+}

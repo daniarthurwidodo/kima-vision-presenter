@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
+import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 
 // Build only: the dev server injects an inline script that this policy would block.
@@ -23,5 +24,15 @@ export default defineConfig({
       rollupOptions: { output: { format: 'cjs', entryFileNames: '[name].cjs' } }
     }
   },
-  renderer: { plugins: [react(), contentSecurityPolicy] }
+  renderer: {
+    plugins: [react(), contentSecurityPolicy],
+    build: {
+      rollupOptions: {
+        input: {
+          index: resolve('src/renderer/index.html'),
+          splash: resolve('src/renderer/splash.html')
+        }
+      }
+    }
+  }
 })

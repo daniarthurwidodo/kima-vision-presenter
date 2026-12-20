@@ -4,13 +4,14 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { getMainWindow } from './support/getMainWindow'
 
 test('app opens, reads SQLite and creates its files', async () => {
   const userDataDir = await mkdtemp(join(tmpdir(), 'kima-test-'))
   const electronApp = await _electron.launch({ args: ['.', `--user-data-dir=${userDataDir}`] })
   let isClosed = false
   try {
-    const window = await electronApp.firstWindow()
+    const window = await getMainWindow(electronApp)
     await expect(window.getByRole('heading', { name: 'Kima Vision Presenter' })).toBeVisible()
     await expect(window.getByText(/Electron \d+\..*SQLite \d+\./)).toBeVisible()
     for (const animated of [window.locator('header'), window.getByText(/Electron \d+/)]) {

@@ -2,6 +2,7 @@ import { _electron, expect, test, type Page } from '@playwright/test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { getMainWindow } from './support/getMainWindow'
 
 const DARK = /(^| )dark( |$)/
 const LIGHT = /(^| )light( |$)/
@@ -17,7 +18,7 @@ test.afterEach(() => rm(userDataDir, { recursive: true, force: true }))
 async function runApp(steps: (window: Page) => Promise<void>) {
   const electronApp = await _electron.launch({ args: ['.', `--user-data-dir=${userDataDir}`] })
   try {
-    await steps(await electronApp.firstWindow())
+    await steps(await getMainWindow(electronApp))
   } finally {
     await electronApp.close()
   }

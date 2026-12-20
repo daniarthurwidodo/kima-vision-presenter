@@ -14,7 +14,7 @@ component → hook → store  ──→  window.appApi  ──→  <feature>.ipc
 
 Types and channel names for the bridge are in `src/shared/`.
 
-**Startup** (`src/main/index.ts`): validate settings → create logger → wait for Electron ready → open database → run migrations → register each module's IPC → open window. A failure is logged, shown in a dialog, and the app exits.
+**Startup** (`src/main/index.ts`): validate settings → create logger → wait for Electron ready → show splash → open database → run migrations → register each module's IPC → load main window hidden → show it and close splash. A failure is logged, shown in a dialog, and the app exits.
 
 **Decisions**
 
@@ -37,7 +37,7 @@ Types and channel names for the bridge are in `src/shared/`.
 | `src/main/migrations/`  | Versioned schema changes                          |
 | `src/main/modules/`     | One folder per feature (see below)                |
 | `src/preload/`          | The only bridge between main and renderer         |
-| `src/renderer/src/`     | React UI, one folder per component                   |
+| `src/renderer/src/`     | React UI: screens, then components                   |
 | `src/shared/`           | Types and IPC channel names used by both sides    |
 | `tests/`                | Playwright tests                                  |
 
@@ -64,6 +64,25 @@ A feature lives in `src/main/modules/<feature>/`, as in `appInfo`:
 - The applied version is SQLite's `user_version`. Each migration runs in a transaction.
 - Deleting sets `deleted_at`; queries filter `deleted_at IS NULL`.
 
+### Splash screen
+
+`src/renderer/splash.html` is a second, plain page (no React, no preload). `src/main/core/splash.ts` updates its progress bar; the steps are `STARTUP_STEPS` in `src/main/index.ts`. A new startup step gets an entry there. It stays up for at least `MIN_VISIBLE_MS`. In tests, get the main window with `tests/support/getMainWindow.ts`, not `firstWindow()`, which is the splash.
+
+### Renderer layers
+
+```
+App (theme, motion) → screens/ → components/ → shared/
+```
+
+| Folder          | Holds                                                          |
+| --------------- | -------------------------------------------------------------- |
+| `App.tsx`       | App-wide providers, and which screen shows                     |
+| `screens/`      | One folder per full view: lays out components. No data logic  |
+| `components/`   | UI pieces, each with its own hook and store                    |
+| `shared/`       | Hooks, stores and settings used in more than one place         |
+
+A layer imports only from layers to its right. A screen does not import another screen. There is one screen, `HomeScreen`, and no router yet.
+
 ### Renderer components
 
 Each component lives in `src/renderer/src/components/<Component>/` with everything only it uses, as in `AppInfoStatus`:
@@ -77,7 +96,6 @@ Each component lives in `src/renderer/src/components/<Component>/` with everythi
 - Add only the files a component needs. `AppHeader` is a single file.
 - A component reaches `window.appApi` through its hook and store, never directly.
 - When a second component needs a hook or store, move it to `src/renderer/src/shared/`.
-- `App.tsx` only arranges components.
 - Handle loading and error states before showing data.
 - Use Radix Themes components and its color and space props. No hard-coded colors; CSS uses Radix variables such as `var(--accent-9)`.
 - The palette is in `src/renderer/src/shared/theme.ts`. Light is the default; the dark mode choice is saved in `localStorage` by `shared/themeStore.ts`. Check new UI in both.

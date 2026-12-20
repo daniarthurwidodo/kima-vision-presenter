@@ -1,9 +1,11 @@
 import { app, BrowserWindow, dialog } from 'electron'
 import { join } from 'node:path'
+import type { DatabaseSync } from 'node:sqlite'
 import { openDatabase } from './core/database'
 import { createLogger } from './core/logger'
 import { migrate } from './core/migrate'
 import { loadSettings } from './core/settings'
+import { showSplash, type Splash } from './core/splash'
 import { createWindow } from './core/window'
 import { MIGRATIONS } from './migrations'
 import { registerAppInfoIpc } from './modules/appInfo/appInfo.ipc'
@@ -11,29 +13,52 @@ import { registerAppInfoIpc } from './modules/appInfo/appInfo.ipc'
 const MAC_PLATFORM = 'darwin'
 const DATABASE_FILE = 'app.db'
 const LOG_FILE = join('logs', 'app.log')
+const STARTUP_STEPS = {
+  database: { percent: 25, label: 'Opening database' },
+  migrations: { percent: 50, label: 'Updating database' },
+  interface: { percent: 75, label: 'Loading interface' },
+  ready: { percent: 100, label: 'Ready' }
+}
 
 const settings = loadSettings(process.env)
 const logger = createLogger(join(app.getPath('userData'), LOG_FILE), settings.LOG_LEVEL)
 
 process.on('uncaughtExceptionMonitor', (error) => logger.fatal({ err: error }, 'uncaught exception'))
 
+async function openMainWindow(): Promise<void> {
+  const window = await createWindow(settings.ELECTRON_RENDERER_URL)
+  window.show()
+}
+
 async function reopenWindow(): Promise<void> {
   if (BrowserWindow.getAllWindows().length > 0) return
   try {
-    await createWindow(settings.ELECTRON_RENDERER_URL)
+    await openMainWindow()
   } catch (error) {
     logger.error({ err: error }, 'failed to reopen window')
   }
 }
 
+async function prepareDatabase(splash: Splash): Promise<DatabaseSync> {
+  await splash.report(STARTUP_STEPS.database)
+  const database = openDatabase(join(app.getPath('userData'), DATABASE_FILE))
+  app.on('will-quit', () => database.close())
+  await splash.report(STARTUP_STEPS.migrations)
+  migrate(database, MIGRATIONS)
+  return database
+}
+
 async function start(): Promise<void> {
   try {
     await app.whenReady()
-    const database = openDatabase(join(app.getPath('userData'), DATABASE_FILE))
-    app.on('will-quit', () => database.close())
-    migrate(database, MIGRATIONS)
-    registerAppInfoIpc(database)
-    await createWindow(settings.ELECTRON_RENDERER_URL)
+    const splash = await showSplash(settings.ELECTRON_RENDERER_URL)
+    registerAppInfoIpc(await prepareDatabase(splash))
+    await splash.report(STARTUP_STEPS.interface)
+    const window = await createWindow(settings.ELECTRON_RENDERER_URL)
+    await splash.finish(STARTUP_STEPS.ready)
+    // Show before closing the splash, so the app never has zero windows and quits.
+    window.show()
+    splash.close()
     app.on('activate', reopenWindow)
   } catch (error) {
     logger.fatal({ err: error }, 'failed to start')
