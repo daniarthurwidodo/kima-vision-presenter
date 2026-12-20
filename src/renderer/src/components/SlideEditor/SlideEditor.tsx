@@ -13,7 +13,7 @@ export function SlideEditor() {
         <h2>{presentation.title}</h2>
       </div>
       {isOpen && (
-        <div className="editor">
+        <div id="editor" className="editor">
           <EditorForm key={presentation.id} presentation={presentation} />
         </div>
       )}

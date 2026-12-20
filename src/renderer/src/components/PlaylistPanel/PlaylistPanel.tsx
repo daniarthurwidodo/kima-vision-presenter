@@ -9,7 +9,7 @@ export function PlaylistPanel() {
     usePlaylists()
 
   return (
-    <section aria-label="Playlists" className="playlists">
+    <section id="playlists" aria-label="Playlists" className="playlists">
       <div className="panel">
         <h2 className="panel-title">Playlist</h2>
         <form onSubmit={submit} className="panel-form">

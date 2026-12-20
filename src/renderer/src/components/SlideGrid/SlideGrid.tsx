@@ -8,7 +8,7 @@ export function SlideGrid() {
   const { thumbnailWidth, presentationId, hasPresentation, slides, liveIndex, goLive } = useSlideGrid()
 
   return (
-    <section aria-label="Slides" className="slides">
+    <section id="slides" aria-label="Slides" className="slides">
       {!hasPresentation && <p className="hint">Choose a presentation in the library.</p>}
       {hasPresentation && slides.length === 0 && <p className="hint">Add text to make slides.</p>}
       <div className="slide-grid" style={{ '--thumbnail-width': `${thumbnailWidth}px` } as CSSProperties}>

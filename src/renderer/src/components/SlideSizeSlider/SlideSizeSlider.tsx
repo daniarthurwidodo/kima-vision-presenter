@@ -5,7 +5,7 @@ export function SlideSizeSlider() {
   const { thumbnailWidth, setThumbnailWidth } = useThumbnailWidth()
 
   return (
-    <div className="view-bar">
+    <div id="slide-size" className="view-bar">
       <span className="typcn typcn-th-large" aria-hidden="true" />
       <input
         type="range"

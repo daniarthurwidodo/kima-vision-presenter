@@ -8,11 +8,11 @@ export function StageScreen() {
   const { text } = useOutput()
 
   return (
-    <div className="stage">
-      <div className="stage-current" data-testid="stage-current">
+    <div id="stage" className="stage">
+      <div id="stage-current" className="stage-current">
         <SlideCanvas text={text?.content} />
       </div>
-      <div className="stage-next" data-testid="stage-next">
+      <div id="stage-next" className="stage-next">
         <SlideCanvas text={text?.next} />
       </div>
       <Clock />

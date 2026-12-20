@@ -8,7 +8,7 @@ export function Toolbar() {
   const { hasPresentation, isEditing, isMediaOpen, setEditorOpen, toggleMedia } = useToolbar()
 
   return (
-    <motion.header {...FADE_IN} className="operator-toolbar">
+    <motion.header {...FADE_IN} id="toolbar" className="operator-toolbar">
       <h1>Kima Vision Presenter</h1>
       <div className="toolbar-group">
         <ToolbarButton icon="typcn-media-play" label="Show" aria-pressed={!isEditing} onClick={() => setEditorOpen(false)} />

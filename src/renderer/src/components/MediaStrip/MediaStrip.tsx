@@ -7,7 +7,7 @@ export function MediaStrip() {
   const { isOpen, media, errorMessage, liveMediaId, showBackground, add, remove } = useMedia()
 
   return (
-    <section aria-label="Backgrounds" className="media-bin" hidden={!isOpen}>
+    <section id="media-bin" aria-label="Backgrounds" className="media-bin" hidden={!isOpen}>
       <div className="media-side">
         <h2 className="panel-title">Media</h2>
         <button type="button" className="list-item" onClick={() => void add()}>

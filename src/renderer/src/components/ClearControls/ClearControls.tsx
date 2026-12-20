@@ -11,7 +11,7 @@ export function ClearControls() {
   const { clear, activeLayers } = useClear()
 
   return (
-    <div className="clear-strip">
+    <div id="clear-controls" className="clear-strip">
       {BUTTONS.map(({ layer, label, key, icon }) => (
         <button
           key={layer}

@@ -6,7 +6,7 @@ export function LibraryPanel() {
   const { isLoaded, presentations, selectedId, errorMessage, title, setTitle, select, submit } = useLibrary()
 
   return (
-    <section aria-label="Library" className="panel">
+    <section id="library" aria-label="Library" className="panel">
       <h2 className="panel-title">Library</h2>
       <form onSubmit={submit} className="panel-form">
         <TextField.Root

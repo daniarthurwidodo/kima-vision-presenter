@@ -72,3 +72,30 @@ test('lights the clear button of each live layer', async () => {
     await expect(clearText).toHaveAttribute('data-active', 'false')
   })
 })
+
+const SECTION_IDS = [
+  'toolbar',
+  'sidebar',
+  'library',
+  'playlists',
+  'workspace',
+  'editor',
+  'slides',
+  'slide-size',
+  'live-panel',
+  'live-preview',
+  'clear-controls',
+  'outputs',
+  'outputs-audience',
+  'outputs-stage',
+  'status',
+  'media-bin'
+]
+
+test('gives every section its own id', async () => {
+  await runApp(profile, async ({ window }) => {
+    await addPresentation(window, 'Song', SONG)
+    for (const id of SECTION_IDS) await expect(window.locator(`#${id}`)).toHaveCount(1)
+    await expect(window.locator(':is(header, main, aside, section, footer, fieldset):not([id])')).toHaveCount(0)
+  })
+})

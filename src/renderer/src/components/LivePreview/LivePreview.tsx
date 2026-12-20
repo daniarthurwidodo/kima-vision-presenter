@@ -6,7 +6,7 @@ export function LivePreview() {
   const { live, errorMessage } = useLivePreview()
 
   return (
-    <section aria-label="Live preview" className="preview">
+    <section id="live-preview" aria-label="Live preview" className="preview">
       <div className="preview-screen">
         <SlideCanvas text={live.text?.content} background={live.background} />
       </div>

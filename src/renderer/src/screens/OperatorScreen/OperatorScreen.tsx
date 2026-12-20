@@ -18,22 +18,22 @@ export function OperatorScreen() {
   return (
     <div className="operator">
       <Toolbar />
-      <aside className="operator-left">
+      <aside id="sidebar" className="operator-left">
         <LibraryPanel />
         <PlaylistPanel />
       </aside>
-      <main className="operator-center">
+      <main id="workspace" className="operator-center">
         <SlideEditor />
         <SlideGrid />
         <SlideSizeSlider />
       </main>
-      <aside className="operator-right">
+      <aside id="live-panel" className="operator-right">
         <div className="preview-row">
           <LivePreview />
           <ClearControls />
         </div>
         <OutputSelector />
-        <footer className="status">
+        <footer id="status" className="status">
           <AppInfoStatus />
         </footer>
       </aside>

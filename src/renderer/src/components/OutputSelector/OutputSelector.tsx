@@ -12,10 +12,10 @@ export function OutputSelector() {
   const { displays, errorMessage, setOutput } = useDisplays()
 
   return (
-    <section aria-label="Outputs" className="screens">
+    <section id="outputs" aria-label="Outputs" className="screens">
       <h2 className="panel-title">Screens</h2>
       {ROLES.map(({ role, title }) => (
-        <fieldset key={role} className="screen-role">
+        <fieldset key={role} id={`outputs-${role}`} className="screen-role">
           <legend>{title}</legend>
           {displays.map(({ id, label, isOperatorDisplay, outputs }) => (
             <Text as="label" size="1" key={id}>
