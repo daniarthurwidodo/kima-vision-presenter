@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { CLEAR_KEYS } from '../../shared/clearKeys'
-import { useLiveStore } from '../../shared/liveStore'
+import { CLEAR_KEYS } from './clearKeys'
+import { useLiveStore } from './liveStore'
 
 const CLOSE_KEY = 'Escape'
 

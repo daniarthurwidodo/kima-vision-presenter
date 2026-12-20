@@ -29,7 +29,10 @@ test('text and background are separate layers', () => {
   live.showBackground(1)
   live.showSlide(1, 0)
   live.showSlide(1, 1)
-  expect(live.getState().text).toEqual({ presentationId: 1, slideIndex: 1, content: 'second' })
+  expect(live.getState().text).toEqual({ presentationId: 1, slideIndex: 1, content: 'second', next: '' })
+  live.showSlide(1, 0)
+  expect(live.getState().text?.next).toBe('second')
+  live.showSlide(1, 1)
   expect(live.getState().background).toMatchObject({ mediaId: 1, kind: 'image' })
 
   live.clear('text')

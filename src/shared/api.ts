@@ -27,10 +27,13 @@ export const MEDIA_SCHEME = 'kima-media'
 export const MEDIA_KINDS = { image: 'image', video: 'video' } as const
 export const LAYERS = { text: 'text', background: 'background', all: 'all' } as const
 export const MOVE_DIRECTIONS = { up: 'up', down: 'down' } as const
+export const OUTPUT_ROLES = { audience: 'audience', stage: 'stage' } as const
 
 export type MediaKind = (typeof MEDIA_KINDS)[keyof typeof MEDIA_KINDS]
 export type Layer = (typeof LAYERS)[keyof typeof LAYERS]
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[keyof typeof MOVE_DIRECTIONS]
+
+export type OutputRole = (typeof OUTPUT_ROLES)[keyof typeof OUTPUT_ROLES]
 
 export interface AppInfo {
   electron: string
@@ -58,7 +61,7 @@ export interface Media {
 }
 
 export interface LiveState {
-  text: { presentationId: number; slideIndex: number; content: string } | null
+  text: { presentationId: number; slideIndex: number; content: string; next: string } | null
   background: { mediaId: number; kind: MediaKind; url: string } | null
 }
 
@@ -66,7 +69,7 @@ export interface DisplayInfo {
   id: number
   label: string
   isOperatorDisplay: boolean
-  isOutput: boolean
+  outputs: Record<OutputRole, boolean>
 }
 
 export interface PlaylistItem {
@@ -105,7 +108,7 @@ export interface AppApi {
   }
   displays: {
     list: () => Promise<DisplayInfo[]>
-    setOutput: (displayId: number, isEnabled: boolean) => Promise<void>
+    setOutput: (role: OutputRole, displayId: number, isEnabled: boolean) => Promise<void>
     onChange: (listener: (displays: DisplayInfo[]) => void) => Unsubscribe
   }
   playlists: {

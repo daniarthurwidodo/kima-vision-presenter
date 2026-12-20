@@ -1,4 +1,5 @@
 export const ROUTES = {
   operator: '/',
-  output: '/output'
+  audience: '/audience',
+  stage: '/stage'
 } as const

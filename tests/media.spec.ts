@@ -59,7 +59,7 @@ test('puts an image and a looping video behind the text', async () => {
       .poll(() => preview.locator('img').evaluate((element: HTMLImageElement) => element.naturalWidth))
       .toBe(1)
 
-    await window.getByRole('checkbox', { name: /this screen/ }).click()
+    await window.getByRole('group', { name: 'Audience' }).getByRole('checkbox', { name: /this screen/ }).click()
     await window.getByRole('button', { name: 'waves.webm', exact: true }).click()
     await expect(preview).toContainText('Amazing grace')
     await expect.poll(() => outputWindows(electronApp).length).toBe(1)

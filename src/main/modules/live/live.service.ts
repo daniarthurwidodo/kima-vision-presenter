@@ -22,9 +22,9 @@ const CLEARED: Record<Layer, Partial<LiveState>> = {
 function readSlide(database: DatabaseSync, presentationId: unknown, slideIndex: unknown): LiveState['text'] {
   const { id, body } = findPresentation(database, presentationId)
   const index = validate(slideIndexSchema, slideIndex, 'slide number')
-  const slide = parseSlides(body)[index]
+  const [slide, following] = parseSlides(body).slice(index)
   if (!slide) throw new Error(`Presentation ${id} has no slide ${index + 1}`)
-  return { presentationId: id, slideIndex: index, content: slide.text }
+  return { presentationId: id, slideIndex: index, content: slide.text, next: following?.text ?? '' }
 }
 
 // The single source of truth for what is on screen. Held in memory only.

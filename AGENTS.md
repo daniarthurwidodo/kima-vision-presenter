@@ -13,7 +13,7 @@ component → hook → store  ──→  window.appApi  ──→  <feature>.ipc
 store  ←────────  change events (live, displays)  ←────────  main
 ```
 
-**Two kinds of window.** One operator window (route `/`) and one output window per chosen display (route `/output`). Main holds the only live state and sends every change to all windows; a new window asks for the current state. Outputs close with the operator window.
+**Two kinds of window.** One operator window (route `/`) and one output window per chosen display and role: audience (route `/audience`) and stage (route `/stage`). Main holds the only live state and sends every change to all windows; a new window asks for the current state. Outputs close with the operator window.
 
 Types and channel names for the bridge are in `src/shared/`.
 
@@ -94,7 +94,7 @@ App (theme, motion) → screens/ → components/ → shared/
 | `components/`   | UI pieces, each with its own hook and store                    |
 | `shared/`       | Hooks, stores and settings used in more than one place         |
 
-A layer imports only from layers to its right. A screen does not import another screen. `App.tsx` routes between `OperatorScreen` and `OutputScreen`; route paths are in `src/shared/routes.ts`. Outputs show only `shared/SlideCanvas`: no theme, controls or animation.
+A layer imports only from layers to its right. A screen does not import another screen. `App.tsx` routes between `OperatorScreen`, `AudienceScreen` and `StageScreen`; route paths are in `src/shared/routes.ts`. Outputs have no theme, controls or animation: audience shows `shared/SlideCanvas`, stage shows the current text, the next text and a clock. A display covered by an output holds one role; the operator's own display can hold both, as windows.
 
 ### Renderer components
 

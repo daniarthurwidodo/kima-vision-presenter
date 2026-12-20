@@ -1,12 +1,14 @@
 import { expect, type ElectronApplication, type Page } from '@playwright/test'
 
-export const isOperatorUrl = (url: string) => {
-  const { pathname, hash } = new URL(url)
-  return pathname.endsWith('/index.html') && hash !== '#/output'
-}
+const OUTPUT_HASH = /#\/(audience|stage)$/
 
-export const outputWindows = (electronApp: ElectronApplication) =>
-  electronApp.windows().filter((window) => window.url().endsWith('#/output'))
+export const isOperatorUrl = (url: string) =>
+  new URL(url).pathname.endsWith('/index.html') && !OUTPUT_HASH.test(url)
+
+export const outputWindows = (electronApp: ElectronApplication, role?: 'audience' | 'stage') =>
+  electronApp
+    .windows()
+    .filter((window) => (role ? window.url().endsWith(`#/${role}`) : OUTPUT_HASH.test(window.url())))
 
 // Waits until the splash screen is gone and the operator window is there.
 export async function getMainWindow(electronApp: ElectronApplication): Promise<Page> {

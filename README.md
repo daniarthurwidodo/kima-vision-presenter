@@ -6,7 +6,7 @@ Desktop presentation app, modelled on how ProPresenter works: pick a presentatio
 
 1. Add a presentation in the library, then **Edit text**. A blank line starts a new slide; a line such as `Verse 1` or `Chorus` names a group.
 2. **Add background** for images (png, jpg, webp) or video (mp4, webm, played muted on a loop).
-3. Tick a display under **Outputs**. Your own screen opens as a normal window; other displays are covered.
+3. Under **Screens**, tick a display for **Audience** (background and text) or **Stage** (current text, next text and clock). Your own screen opens as a normal window; other displays are covered. A covered display shows one of the two; your own screen can show both.
 4. Click a slide to go live.
 
 | Key | Does |

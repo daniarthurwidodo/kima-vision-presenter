@@ -1,0 +1,45 @@
+/* Stage output: black and white like the slides, outside the app theme. */
+.stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr) auto;
+  background: #000;
+  color: #fff;
+  cursor: none;
+  font-family: 'Poppins', sans-serif;
+}
+
+.stage .slide-canvas {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.stage-next {
+  position: relative;
+  min-height: 0;
+  border-top: 1px solid;
+  opacity: 0.6;
+}
+
+.stage-next:has(p)::before {
+  position: absolute;
+  z-index: 1;
+  top: 1vh;
+  left: 2vw;
+  content: 'Next';
+  font-size: 3vh;
+  text-transform: uppercase;
+}
+
+.stage time {
+  padding: 1vh 2vw;
+  font-size: 8vh;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Read from a distance, so larger than the audience's text. Long slides still shrink to fit. */
+.stage .slide-canvas p {
+  font-size: min(16cqmin, calc(90cqmin / (var(--lines, 1) * 1.3)));
+}

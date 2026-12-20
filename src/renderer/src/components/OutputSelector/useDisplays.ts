@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DisplayInfo } from '../../../../shared/api'
+import type { DisplayInfo, OutputRole } from '../../../../shared/api'
 import { attempt } from '../../shared/attempt'
 
 export function useDisplays() {
@@ -12,8 +12,8 @@ export function useDisplays() {
     return unsubscribe
   }, [])
 
-  const setOutput = (displayId: number, isEnabled: boolean) =>
-    attempt(setErrorMessage, () => window.appApi.displays.setOutput(displayId, isEnabled))
+  const setOutput = (role: OutputRole, displayId: number, isEnabled: boolean) =>
+    attempt(setErrorMessage, () => window.appApi.displays.setOutput(role, displayId, isEnabled))
 
   return { displays, errorMessage, setOutput }
 }

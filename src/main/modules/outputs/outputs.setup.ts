@@ -4,7 +4,7 @@ import { CHANNELS } from '../../../shared/api'
 import type { Handle } from '../../core/ipc'
 import { broadcast } from '../../core/window'
 import { registerOutputsIpc } from './outputs.ipc'
-import { createOutputsService, type OutputDisplay, type OutputsService } from './outputs.service'
+import { createOutputsService, type OutputDisplay, type OutputKind, type OutputsService } from './outputs.service'
 import { openOutputWindow } from './outputs.window'
 
 interface SetupOptions {
@@ -26,12 +26,12 @@ export function setupOutputs({ handle, logger, getOperatorWindow, rendererUrl }:
     if (!window.isDestroyed()) window.destroy()
   }
 
-  function openWindow(display: OutputDisplay, isFullscreen: boolean) {
-    const window = openOutputWindow(display, isFullscreen, { rendererUrl, onFailure })
+  function openWindow(display: OutputDisplay, kind: OutputKind) {
+    const window = openOutputWindow(display, kind, { rendererUrl, onFailure })
     let isClosedByApp = false
     window.on('closed', () => {
       if (isClosedByApp) return
-      outputs.forget(display.id)
+      outputs.forget(kind.role, display.id)
       publish()
     })
     return {
