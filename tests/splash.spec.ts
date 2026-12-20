@@ -22,17 +22,17 @@ test('shows loading progress, then hands over to the main window', async () => {
     await expect(splash.getByRole('progressbar')).toHaveAttribute('value', '100')
     await expect(splash.getByRole('status')).toHaveText('Ready')
     const mainWindow = await getMainWindow(electronApp)
-    await expect(mainWindow.getByRole('heading')).toBeVisible()
+    await expect(mainWindow.getByRole('heading', { level: 1 })).toBeVisible()
   } finally {
     await electronApp.close()
   }
 })
 
-test('splash screen uses the saved dark theme', async () => {
+test('splash screen is dark by default and uses a saved light theme', async () => {
   const firstRun = await launch()
   try {
     const mainWindow = await getMainWindow(firstRun)
-    await mainWindow.getByRole('button', { name: 'Switch to dark mode' }).click()
+    await mainWindow.getByRole('button', { name: 'Switch to light mode' }).click()
   } finally {
     await firstRun.close()
   }
@@ -40,7 +40,7 @@ test('splash screen uses the saved dark theme', async () => {
   const secondRun = await launch()
   try {
     const splash = await secondRun.firstWindow()
-    await expect(splash.locator('html')).toHaveClass(/(^| )dark( |$)/)
+    await expect(splash.locator('html')).toHaveClass(/(^| )light( |$)/)
   } finally {
     await secondRun.close()
   }

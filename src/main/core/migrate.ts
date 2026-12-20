@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
+import { inTransaction } from './transaction'
 
 export interface Migration {
   version: number
@@ -12,16 +13,11 @@ function readVersion(database: DatabaseSync): number {
 
 function applyStep(database: DatabaseSync, sql: string, newVersion: number): void {
   if (!Number.isInteger(newVersion)) throw new Error(`Invalid migration version: ${newVersion}`)
-  database.exec('BEGIN')
-  try {
+  inTransaction(database, () => {
     database.exec(sql)
     // PRAGMA does not accept bound parameters; the value is a checked integer.
     database.exec(`PRAGMA user_version = ${newVersion}`)
-    database.exec('COMMIT')
-  } catch (error) {
-    database.exec('ROLLBACK')
-    throw error
-  }
+  })
 }
 
 // Migrations are listed in order, with versions 1, 2, 3 and so on.

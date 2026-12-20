@@ -5,9 +5,9 @@ import { ThemeToggle } from '../ThemeToggle/ThemeToggle'
 
 export function AppHeader() {
   return (
-    <Flex asChild justify="between" align="center" gap="3" mb="3">
+    <Flex asChild justify="between" align="center" gap="3">
       <motion.header {...FADE_IN}>
-        <Heading as="h1" size="7">
+        <Heading as="h1" size="4">
           <span className="typcn typcn-device-desktop" aria-hidden="true" /> Kima Vision Presenter
         </Heading>
         <ThemeToggle />

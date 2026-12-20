@@ -10,11 +10,14 @@ Electron app in two processes. Main is split by feature (modules), the renderer 
 Renderer (React)                 Preload            Main (Node)
 component → hook → store  ──→  window.appApi  ──→  <feature>.ipc → service → repository → SQLite
                                (IPC bridge)
+store  ←────────  change events (live, displays)  ←────────  main
 ```
+
+**Two kinds of window.** One operator window (route `/`) and one output window per chosen display (route `/output`). Main holds the only live state and sends every change to all windows; a new window asks for the current state. Outputs close with the operator window.
 
 Types and channel names for the bridge are in `src/shared/`.
 
-**Startup** (`src/main/index.ts`): validate settings → create logger → wait for Electron ready → show splash → open database → run migrations → register each module's IPC → load main window hidden → show it and close splash. A failure is logged, shown in a dialog, and the app exits.
+**Startup** (`src/main/index.ts`): validate settings → create logger → wait for Electron ready → register the media scheme (before ready) → show splash → open database → run migrations → `registerModules` → load operator window hidden → show it and close splash. A failure is logged, shown in a dialog, and the app exits.
 
 **Decisions**
 
@@ -24,6 +27,9 @@ Types and channel names for the bridge are in `src/shared/`.
 | `electron-vite` | One config builds main, preload and renderer into `out/` |
 | Preload built as CommonJS | A sandboxed preload cannot be an ES module |
 | `void start()`, no top-level await in main | Top-level await blocks Electron's ready event |
+| `kima-media://item/<id>` for backgrounds | The renderer names a registered item, never a file path. The handler answers byte ranges so video loops |
+| `HashRouter` | The built app loads from `file://` |
+| Output windows are borderless windows over the display | Instant, no separate macOS Space. The operator's own display gets a normal window |
 | Content Security Policy added on build only | The dev server needs an inline script the policy blocks |
 | `postinstall` runs `install-electron` | Electron no longer downloads its binary on install, and `electron-vite` needs it |
 | Fonts and icons installed as packages | App works offline and passes the policy |
@@ -52,9 +58,10 @@ A feature lives in `src/main/modules/<feature>/`, as in `appInfo`:
 | `<feature>.service.ts`    | Business rules; no Electron imports       | repository           |
 | `<feature>.ipc.ts`        | Registers IPC handlers, validates input   | service, `ipcMain`   |
 
-- Add a feature: create its folder, put its channel and types in `src/shared/`, expose it in `src/preload/`, register it in `src/main/index.ts`.
-- `presentations` has no IPC file yet: no screen uses it.
+- Add a feature: create its folder, put its channel and types in `src/shared/`, expose it in `src/preload/`, register it in `src/main/registerModules.ts`.
 - A module does not import another module's repository. Call its service.
+- Register a new module in `src/main/registerModules.ts`. Use the `handle` passed in, not `ipcMain`, so failures are logged.
+- `live` and `outputs` keep state in memory and have no repository.
 - `core/` does not import from `modules/`.
 
 ### Models and migrations
@@ -66,7 +73,7 @@ A feature lives in `src/main/modules/<feature>/`, as in `appInfo`:
 
 ### Splash screen
 
-`src/renderer/splash.html` is a second, plain page (no React, no preload). `src/main/core/splash.ts` updates its progress bar; the steps are `STARTUP_STEPS` in `src/main/index.ts`. A new startup step gets an entry there. It stays up for at least `MIN_VISIBLE_MS`. In tests, get the main window with `tests/support/getMainWindow.ts`, not `firstWindow()`, which is the splash.
+`src/renderer/splash.html` is a second, plain page (no React, no preload). `src/main/core/splash.ts` updates its progress bar; the steps are `STARTUP_STEPS` in `src/main/index.ts`. A new startup step gets an entry there. It stays up for at least `MIN_VISIBLE_MS`. In tests, use `runApp` from `tests/support/app.ts`; `firstWindow()` is the splash.
 
 ### Renderer layers
 
@@ -81,7 +88,7 @@ App (theme, motion) → screens/ → components/ → shared/
 | `components/`   | UI pieces, each with its own hook and store                    |
 | `shared/`       | Hooks, stores and settings used in more than one place         |
 
-A layer imports only from layers to its right. A screen does not import another screen. There is one screen, `HomeScreen`, and no router yet.
+A layer imports only from layers to its right. A screen does not import another screen. `App.tsx` routes between `OperatorScreen` and `OutputScreen`; route paths are in `src/shared/routes.ts`. Outputs show only `shared/SlideCanvas`: no theme, controls or animation.
 
 ### Renderer components
 
@@ -91,14 +98,14 @@ Each component lives in `src/renderer/src/components/<Component>/` with everythi
 | ---------------- | ---------------------------------------------------------- |
 | `<Component>.tsx` | UI only: markup from props or its hook                    |
 | `use<Name>.ts`   | Stateful logic for the component                           |
-| `<name>Store.ts` | Zustand store, if needed; the place that calls `window.appApi` |
+| `<name>Store.ts` | Zustand store, when state is shared |
 
 - Add only the files a component needs. `AppHeader` is a single file.
-- A component reaches `window.appApi` through its hook and store, never directly.
+- A component reaches `window.appApi` through its hook or a store, never in markup. Wrap calls in `shared/attempt.ts` so failures show a message.
 - When a second component needs a hook or store, move it to `src/renderer/src/shared/`.
 - Handle loading and error states before showing data.
 - Use Radix Themes components and its color and space props. No hard-coded colors; CSS uses Radix variables such as `var(--accent-9)`.
-- The palette is in `src/renderer/src/shared/theme.ts`. Light is the default; the dark mode choice is saved in `localStorage` by `shared/themeStore.ts`. Check new UI in both.
+- The palette is in `src/renderer/src/shared/theme.ts`. Dark is the default; the light mode choice is saved in `localStorage` by `shared/themeStore.ts`. Check new UI in both.
 - The build's Content Security Policy blocks injected `<style>` tags. Radix overlays (Dialog, Select, Dropdown) inject them to lock scrolling, so test those in a built app and adjust the policy in `electron.vite.config.ts` when first adding one.
 - Animate with Motion (`motion/react`). Shared animation settings go in `src/renderer/src/shared/`. `App.tsx` sets `reducedMotion="user"`; keep it.
 
@@ -108,7 +115,7 @@ Each component lives in `src/renderer/src/components/<Component>/` with everythi
 - Separate data access, business logic and UI. The renderer reaches data only through IPC.
 - Keep `contextIsolation` and `sandbox` on. Never expose `ipcRenderer` itself to the renderer.
 - Validate anything from outside the code (environment, IPC arguments, files).
-- Use the pino logger, not `console`.
+- Use the pino logger, not `console`. `core/errorLog.ts` already records uncaught errors, crashes and anything a window logs as an error to `logs/error.log`; do not add per-window error reporting.
 - Icons are Typicons (`typcn typcn-*`), the font is Poppins. Bundle assets; load nothing from a CDN.
 - Name strings and numbers used in logic as constants.
 - Use parameterized SQL (`?`). Name columns; no `SELECT *`.

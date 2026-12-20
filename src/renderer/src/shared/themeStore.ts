@@ -11,16 +11,16 @@ interface ThemeState {
   toggleAppearance: () => void
 }
 
-// The saved value comes from disk, so anything other than "dark" means light.
+// The saved value comes from disk, so anything other than "light" means dark.
 function toAppearance(saved: unknown): Appearance {
   const appearance = (saved as Partial<ThemeState> | undefined)?.appearance
-  return appearance === APPEARANCE.DARK ? APPEARANCE.DARK : APPEARANCE.LIGHT
+  return appearance === APPEARANCE.LIGHT ? APPEARANCE.LIGHT : APPEARANCE.DARK
 }
 
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
-      appearance: APPEARANCE.LIGHT,
+      appearance: APPEARANCE.DARK,
       toggleAppearance: () =>
         set(({ appearance }) => ({
           appearance: appearance === APPEARANCE.DARK ? APPEARANCE.LIGHT : APPEARANCE.DARK

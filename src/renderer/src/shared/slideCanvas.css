@@ -1,0 +1,45 @@
+/* Black and white here are what the audience sees, not interface colours, so they ignore the theme. */
+.slide-canvas {
+  position: relative;
+  container-type: size;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+}
+
+.slide-canvas-full {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  cursor: none;
+}
+
+.slide-canvas img,
+.slide-canvas video,
+.slide-canvas p {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.slide-canvas img,
+.slide-canvas video {
+  object-fit: cover;
+}
+
+.slide-canvas p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 5cqmin;
+  color: #fff;
+  font: 600 min(8cqmin, calc(90cqmin / (var(--lines, 1) * 1.3))) / 1.3 'Poppins', sans-serif;
+  text-align: center;
+  white-space: pre-wrap;
+  text-shadow: 0 0.4cqmin 1.2cqmin rgb(0 0 0 / 85%);
+}

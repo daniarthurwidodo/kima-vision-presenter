@@ -1,11 +1,13 @@
 import type { DatabaseSync } from 'node:sqlite'
-import { toPresentation, type Presentation } from './presentation.model'
+import type { Presentation, PresentationInput } from '../../../shared/api'
+import { toPresentation } from './presentation.model'
 
-const COLUMNS = 'id, title, created_at, updated_at'
+const COLUMNS = 'id, title, body, created_at, updated_at'
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
 
-export function insertPresentation(database: DatabaseSync, title: string): Presentation {
-  const row = database.prepare(`INSERT INTO presentations (title) VALUES (?) RETURNING ${COLUMNS}`).get(title)
+export function insertPresentation(database: DatabaseSync, { title, body }: PresentationInput): Presentation {
+  const sql = `INSERT INTO presentations (title, body) VALUES (?, ?) RETURNING ${COLUMNS}`
+  const row = database.prepare(sql).get(title, body)
   if (!row) throw new Error('Presentation was not saved')
   return toPresentation(row)
 }
@@ -15,13 +17,20 @@ export function selectPresentations(database: DatabaseSync): Presentation[] {
   return database.prepare(sql).all().map(toPresentation)
 }
 
-export function updatePresentationTitle(
+export function selectPresentation(database: DatabaseSync, id: number): Presentation | undefined {
+  const sql = `SELECT ${COLUMNS} FROM presentations WHERE id = ? AND deleted_at IS NULL`
+  const row = database.prepare(sql).get(id)
+  return row && toPresentation(row)
+}
+
+export function updatePresentationRow(
   database: DatabaseSync,
-  { id, title }: { id: number; title: string }
+  id: number,
+  { title, body }: PresentationInput
 ): Presentation | undefined {
-  const sql = `UPDATE presentations SET title = ?, updated_at = ${NOW}
+  const sql = `UPDATE presentations SET title = ?, body = ?, updated_at = ${NOW}
     WHERE id = ? AND deleted_at IS NULL RETURNING ${COLUMNS}`
-  const row = database.prepare(sql).get(title, id)
+  const row = database.prepare(sql).get(title, body, id)
   return row && toPresentation(row)
 }
 

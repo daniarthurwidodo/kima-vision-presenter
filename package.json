@@ -20,6 +20,7 @@
     "joi": "^18.3.2",
     "motion": "^15.0.3",
     "pino": "^10.4.0",
+    "react-router": "^8.5.5",
     "typicons.font": "^2.1.2",
     "zustand": "^5.1.0"
   },

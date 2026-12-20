@@ -1,0 +1,112 @@
+.operator {
+  display: grid;
+  grid-template-areas: 'header header header' 'left center right' 'bottom bottom bottom' 'footer footer footer';
+  grid-template-columns: 240px minmax(0, 1fr) 300px;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  height: 100vh;
+}
+
+.operator-header { grid-area: header; }
+.operator-left { grid-area: left; }
+.operator-center { grid-area: center; }
+.operator-right { grid-area: right; }
+.operator-bottom { grid-area: bottom; }
+.operator-footer { grid-area: footer; }
+
+.operator > * {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--gray-6);
+}
+
+.operator-left,
+.operator-center,
+.operator-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow: auto;
+}
+
+.operator-left { border-right: 1px solid var(--gray-6); }
+.operator-right { border-left: 1px solid var(--gray-6); }
+.operator-footer { border-bottom: 0; }
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-item {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-2);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-2);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-item:hover { background: var(--gray-4); }
+.list-item[aria-current='true'] { background: var(--accent-5); }
+
+.playlist-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hint {
+  margin: 0;
+  color: var(--gray-11);
+  font-size: var(--font-size-2);
+}
+
+.slide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.slide-thumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 3px solid var(--gray-6);
+  border-radius: var(--radius-3);
+  overflow: hidden;
+  background: var(--gray-3);
+  color: inherit;
+  font: inherit;
+}
+
+.slide-thumb[aria-pressed='true'] { border-color: var(--accent-9); }
+
+.slide-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-1);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.media-strip {
+  display: flex;
+  gap: var(--space-3);
+  min-height: 92px;
+  overflow-x: auto;
+}
+
+.media-item {
+  display: flex;
+  flex: 0 0 130px;
+  align-items: flex-start;
+  gap: var(--space-1);
+}

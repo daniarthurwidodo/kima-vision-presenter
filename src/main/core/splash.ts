@@ -19,7 +19,7 @@ export interface Splash {
 
 export async function showSplash(rendererUrl?: string): Promise<Splash> {
   const window = new BrowserWindow({ ...SPLASH_SIZE, frame: false, resizable: false })
-  await loadPage(window, 'splash.html', rendererUrl)
+  await loadPage(window, 'splash.html', { rendererUrl })
   const shownAt = Date.now()
 
   async function report({ percent, label }: SplashStep): Promise<void> {

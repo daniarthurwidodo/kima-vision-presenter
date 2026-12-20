@@ -1,38 +1,31 @@
 import Joi from 'joi'
 import type { SQLOutputValue } from 'node:sqlite'
+import type { Presentation, PresentationInput } from '../../../shared/api'
 import { validate } from '../../core/validate'
 
 const MAX_TITLE_LENGTH = 200
-
-export interface Presentation {
-  id: number
-  title: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface PresentationInput {
-  title: string
-}
+const MAX_BODY_LENGTH = 20_000
 
 const inputSchema = Joi.object<PresentationInput>({
-  title: Joi.string().trim().max(MAX_TITLE_LENGTH).required()
+  title: Joi.string().trim().max(MAX_TITLE_LENGTH).required(),
+  body: Joi.string().allow('').max(MAX_BODY_LENGTH).default('')
 }).required()
 
-const idSchema = Joi.number().integer().positive().strict().required()
+const updateSchema = inputSchema.keys({ body: Joi.string().allow('').max(MAX_BODY_LENGTH).required() })
 
 export function parsePresentationInput(input: unknown): PresentationInput {
   return validate(inputSchema, input, 'presentation')
 }
 
-export function parsePresentationId(id: unknown): number {
-  return validate(idSchema, id, 'presentation id')
+export function parsePresentationUpdate(input: unknown): PresentationInput {
+  return validate(updateSchema, input, 'presentation')
 }
 
 export function toPresentation(row: Record<string, SQLOutputValue>): Presentation {
   return {
     id: Number(row.id),
     title: String(row.title),
+    body: String(row.body),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at)
   }

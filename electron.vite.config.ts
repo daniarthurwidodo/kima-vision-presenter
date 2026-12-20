@@ -10,7 +10,7 @@ const contentSecurityPolicy: Plugin = {
   transformIndexHtml: () => [
     {
       tag: 'meta',
-      attrs: { 'http-equiv': 'Content-Security-Policy', content: "default-src 'self'" },
+      attrs: { 'http-equiv': 'Content-Security-Policy', content: "default-src 'self'; img-src 'self' kima-media:; media-src 'self' kima-media:" },
       injectTo: 'head-prepend'
     }
   ]

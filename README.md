@@ -1,6 +1,21 @@
 # Kima Vision Presenter
 
-Desktop app built with Electron, React, Vite and TypeScript, with SQLite storage.
+Desktop presentation app, modelled on how ProPresenter works: pick a presentation, click a slide, it goes live on the chosen screens. Prototype.
+
+## Using it
+
+1. Add a presentation in the library, then **Edit text**. A blank line starts a new slide; a line such as `Verse 1` or `Chorus` names a group.
+2. **Add background** for images (png, jpg, webp) or video (mp4, webm, played muted on a loop).
+3. Tick a display under **Outputs**. Your own screen opens as a normal window; other displays are covered.
+4. Click a slide to go live.
+
+| Key | Does |
+| --- | --- |
+| → / ← | Next / previous slide |
+| F1 / F2 / F3 | Clear all / text / background (on a Mac, hold fn) |
+| Esc | Close the output window that has focus |
+
+Background files are not copied: keep them where they were added from.
 
 ## Requirements
 
@@ -40,7 +55,11 @@ In Electron's `userData` folder:
 - Windows: `%APPDATA%\kima-vision-presenter\`
 - Linux: `~/.config/kima-vision-presenter/`
 
-The database is `app.db` and the log is `logs/app.log`.
+The database is `app.db`.
+
+## Error log
+
+`logs/error.log` in that folder records failures from the main process, the operator window and the output windows: uncaught errors, rejected promises, failed requests, crashes and failed page loads. One JSON object per line, on your computer only. Set `LOG_LEVEL` to change how much is written. The file is not rotated or cleared automatically.
 
 ## Stack
 
@@ -48,7 +67,8 @@ The database is `app.db` and the log is `logs/app.log`.
 - SQLite through Node's built-in `node:sqlite` (no native module to rebuild)
 - Poppins font and Typicons icons, bundled with the app (no network needed)
 - Zustand for UI state
-- Radix Themes for components and colors, with light and dark mode
+- React Router for the operator and output views
+- Radix Themes for components and colors, with dark (default) and light mode
 - Motion (formerly Framer Motion) for animation
 - pino for logging, Joi for settings validation
 - Playwright for tests

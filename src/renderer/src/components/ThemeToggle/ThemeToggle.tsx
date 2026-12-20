@@ -7,7 +7,7 @@ export function ThemeToggle() {
   const icon = isDark ? 'typcn-weather-sunny' : 'typcn-weather-night'
 
   return (
-    <IconButton variant="soft" size="3" aria-label={label} title={label} onClick={toggleAppearance}>
+    <IconButton variant="soft" size="2" aria-label={label} title={label} onClick={toggleAppearance}>
       <span className={`typcn ${icon}`} aria-hidden="true" />
     </IconButton>
   )

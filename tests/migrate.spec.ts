@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openDatabase } from '../src/main/core/database'
 import { migrate } from '../src/main/core/migrate'
+import { MIGRATIONS } from '../src/main/migrations'
 
 const migrations = [
   { version: 1, up: 'CREATE TABLE notes (id INTEGER PRIMARY KEY)', down: 'DROP TABLE notes' },
@@ -37,5 +38,16 @@ test('refuses a database newer than the app', () => {
   const database = openDatabase(':memory:')
   migrate(database, migrations)
   expect(() => migrate(database, migrations.slice(0, 1))).toThrow(/newer/)
+  database.close()
+})
+
+test('the app migrations go up and back down', () => {
+  const database = openDatabase(':memory:')
+  migrate(database, MIGRATIONS)
+  expect(readState(database).tables).toEqual(
+    expect.arrayContaining(['media_items', 'playlist_items', 'playlists', 'presentations'])
+  )
+  migrate(database, MIGRATIONS, 0)
+  expect(readState(database)).toEqual({ version: 0, tables: ['sqlite_sequence'] })
   database.close()
 })

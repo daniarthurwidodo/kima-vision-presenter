@@ -1,27 +1,25 @@
 import { expect, test } from '@playwright/test'
 import type { DatabaseSync } from 'node:sqlite'
-import { openDatabase } from '../src/main/core/database'
-import { migrate } from '../src/main/core/migrate'
-import { MIGRATIONS } from '../src/main/migrations'
 import {
   createPresentation,
+  findPresentation,
   getPresentations,
   removePresentation,
-  renamePresentation
+  updatePresentation
 } from '../src/main/modules/presentations/presentation.service'
+import { openTestDatabase } from './support/database'
 
 let database: DatabaseSync
 
 test.beforeEach(() => {
-  database = openDatabase(':memory:')
-  migrate(database, MIGRATIONS)
+  database = openTestDatabase()
 })
 
 test.afterEach(() => database.close())
 
-test('creates a presentation with a trimmed title', () => {
+test('creates a presentation with a trimmed title and empty text', () => {
   const created = createPresentation(database, { title: '  Quarterly review ' })
-  expect(created).toMatchObject({ id: 1, title: 'Quarterly review' })
+  expect(created).toMatchObject({ id: 1, title: 'Quarterly review', body: '' })
   expect(created.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
   expect(getPresentations(database)).toEqual([created])
 })
@@ -40,9 +38,14 @@ test('stores SQL characters as plain text', () => {
   expect(getPresentations(database)[0].title).toBe(title)
 })
 
-test('renames a presentation', () => {
+test('updates title and text together, or neither', () => {
   const { id } = createPresentation(database, { title: 'Draft' })
-  expect(renamePresentation(database, id, { title: 'Final' }).title).toBe('Final')
+  updatePresentation(database, id, { title: 'Final', body: 'Line one\n\nLine two' })
+  expect(findPresentation(database, id)).toMatchObject({ title: 'Final', body: 'Line one\n\nLine two' })
+  const tooLong = { title: 'Changed', body: 'x'.repeat(20_001) }
+  expect(() => updatePresentation(database, id, tooLong)).toThrow(/Invalid presentation/)
+  expect(findPresentation(database, id).title).toBe('Final')
+  expect(() => updatePresentation(database, id, { title: 'No text sent' })).toThrow(/body/)
 })
 
 test('removing hides a presentation but keeps the row', () => {
@@ -50,8 +53,9 @@ test('removing hides a presentation but keeps the row', () => {
   removePresentation(database, id)
   expect(getPresentations(database)).toEqual([])
   expect(database.prepare('SELECT COUNT(*) AS total FROM presentations').get()?.total).toBe(1)
-  expect(() => renamePresentation(database, id, { title: 'Back' })).toThrow(/not found/)
+  expect(() => updatePresentation(database, id, { title: 'Back', body: '' })).toThrow(/not found/)
   expect(() => removePresentation(database, id)).toThrow(/not found/)
+  expect(() => findPresentation(database, id)).toThrow(/not found/)
 })
 
 test('rejects an id that is not a positive whole number', () => {

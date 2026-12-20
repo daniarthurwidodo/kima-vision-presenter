@@ -1,9 +1,18 @@
 import { expect, type ElectronApplication, type Page } from '@playwright/test'
 
-// Waits until the splash screen is gone and only the main window is left.
+export const isOperatorUrl = (url: string) => {
+  const { pathname, hash } = new URL(url)
+  return pathname.endsWith('/index.html') && hash !== '#/output'
+}
+
+export const outputWindows = (electronApp: ElectronApplication) =>
+  electronApp.windows().filter((window) => window.url().endsWith('#/output'))
+
+// Waits until the splash screen is gone and the operator window is there.
 export async function getMainWindow(electronApp: ElectronApplication): Promise<Page> {
+  const urls = () => electronApp.windows().map((window) => window.url())
   await expect
-    .poll(() => electronApp.windows().map((window) => window.url().split('/').pop()), { timeout: 30_000 })
-    .toEqual(['index.html'])
-  return electronApp.windows()[0]
+    .poll(() => urls().some(isOperatorUrl) && !urls().some((url) => url.includes('splash')), { timeout: 30_000 })
+    .toBe(true)
+  return electronApp.windows().find((window) => isOperatorUrl(window.url())) as Page
 }

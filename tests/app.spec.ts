@@ -18,7 +18,7 @@ test('app opens, reads SQLite and creates its files', async () => {
       await expect(animated).toHaveAttribute('style', /opacity: 1/)
     }
     await expect(window.locator('.radix-themes')).toHaveAttribute('data-accent-color', 'indigo')
-    await expect(window.getByRole('heading')).toHaveCSS('font-family', /Poppins/)
+    await expect(window.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /Poppins/)
     const loadedFonts = await window.evaluate(async () => {
       await document.fonts.ready
       return [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family)
@@ -26,7 +26,7 @@ test('app opens, reads SQLite and creates its files', async () => {
     expect(loadedFonts.join()).toContain('Poppins')
     expect(loadedFonts.join()).toContain('typicons')
     expect(existsSync(join(userDataDir, 'app.db'))).toBe(true)
-    expect(existsSync(join(userDataDir, 'logs', 'app.log'))).toBe(true)
+    expect(existsSync(join(userDataDir, 'logs', 'error.log'))).toBe(true)
     await electronApp.close()
     isClosed = true
     const database = new DatabaseSync(join(userDataDir, 'app.db'))

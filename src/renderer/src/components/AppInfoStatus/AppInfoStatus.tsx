@@ -16,7 +16,7 @@ export function AppInfoStatus() {
   if (!appInfo) return <Text as="p">Loading…</Text>
 
   return (
-    <Text asChild color="gray">
+    <Text asChild color="gray" size="1">
       <motion.p {...FADE_IN}>
         Electron {appInfo.electron}, SQLite {appInfo.sqlite}
       </motion.p>

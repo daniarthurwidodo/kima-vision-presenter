@@ -1,31 +1,40 @@
 import type { DatabaseSync } from 'node:sqlite'
-import { parsePresentationId, parsePresentationInput, type Presentation } from './presentation.model'
+import type { Presentation } from '../../../shared/api'
+import { parseId } from '../../core/id'
+import { parsePresentationInput, parsePresentationUpdate } from './presentation.model'
 import {
   insertPresentation,
   markPresentationDeleted,
+  selectPresentation,
   selectPresentations,
-  updatePresentationTitle
+  updatePresentationRow
 } from './presentation.repository'
 
+const notFound = (id: number) => new Error(`Presentation ${id} not found`)
+
 export function createPresentation(database: DatabaseSync, input: unknown): Presentation {
-  return insertPresentation(database, parsePresentationInput(input).title)
+  return insertPresentation(database, parsePresentationInput(input))
 }
 
 export function getPresentations(database: DatabaseSync): Presentation[] {
   return selectPresentations(database)
 }
 
-export function renamePresentation(database: DatabaseSync, id: unknown, input: unknown): Presentation {
-  const presentationId = parsePresentationId(id)
-  const { title } = parsePresentationInput(input)
-  const renamed = updatePresentationTitle(database, { id: presentationId, title })
-  if (!renamed) throw new Error(`Presentation ${presentationId} not found`)
-  return renamed
+export function findPresentation(database: DatabaseSync, id: unknown): Presentation {
+  const presentationId = parseId(id, 'presentation')
+  const presentation = selectPresentation(database, presentationId)
+  if (!presentation) throw notFound(presentationId)
+  return presentation
+}
+
+export function updatePresentation(database: DatabaseSync, id: unknown, input: unknown): Presentation {
+  const presentationId = parseId(id, 'presentation')
+  const updated = updatePresentationRow(database, presentationId, parsePresentationUpdate(input))
+  if (!updated) throw notFound(presentationId)
+  return updated
 }
 
 export function removePresentation(database: DatabaseSync, id: unknown): void {
-  const presentationId = parsePresentationId(id)
-  if (!markPresentationDeleted(database, presentationId)) {
-    throw new Error(`Presentation ${presentationId} not found`)
-  }
+  const presentationId = parseId(id, 'presentation')
+  if (!markPresentationDeleted(database, presentationId)) throw notFound(presentationId)
 }
