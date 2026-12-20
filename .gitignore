@@ -1,0 +1,44 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+logs/
+*.tsbuildinfo
+.npm/
+.eslintcache
+coverage/
+.nyc_output/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Electron / build output
+dist/
+dist-electron/
+build/Release/
+out/
+release/
+.vite/
+.webpack/
+
+# Specs
+.specs/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+.playwright-mcp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
