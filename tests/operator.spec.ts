@@ -20,7 +20,7 @@ test('creates slides from text, groups them and keeps them', async () => {
     await addPresentation(window, 'Grace', SONG)
     const grid = window.getByRole('region', { name: 'Slides' })
     await expect(grid.getByRole('button', { name: /^Slide \d+$/ })).toHaveCount(3)
-    await expect(slide(window, 2)).toContainText('Verse 1')
+    await expect(slide(window, 1)).toContainText('Verse 1')
     await expect(slide(window, 3)).toContainText('My chains are gone')
     await expect(grid.locator('.slide-canvas p').last()).toHaveText('My chains are gone')
     expect(errors).toEqual([])

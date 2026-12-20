@@ -3,6 +3,8 @@ import { join } from 'node:path'
 
 const OPERATOR_SIZE = { width: 1280, height: 800, minWidth: 1024, minHeight: 640, useContentSize: true }
 const APP_PAGE = 'index.html'
+// On macOS the toolbar doubles as the title bar, as in the reference.
+const TITLE_BAR_STYLE = process.platform === 'darwin' ? 'hiddenInset' : 'default'
 
 // Paths are relative to the bundled main file in out/main/, not to this source file.
 export function createWindowOptions(): BrowserWindowConstructorOptions {
@@ -27,7 +29,7 @@ export const loadApp = (window: BrowserWindow, options: { rendererUrl?: string; 
 
 // The window stays hidden until the caller shows it, so no half-drawn page is seen.
 export async function createWindow(rendererUrl?: string): Promise<BrowserWindow> {
-  const window = new BrowserWindow({ ...createWindowOptions(), ...OPERATOR_SIZE, show: false })
+  const window = new BrowserWindow({ ...createWindowOptions(), ...OPERATOR_SIZE, titleBarStyle: TITLE_BAR_STYLE, show: false })
   secureWindow(window)
   await loadApp(window, { rendererUrl })
   return window

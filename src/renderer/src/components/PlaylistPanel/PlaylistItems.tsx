@@ -16,12 +16,18 @@ interface PlaylistItemsProps {
 
 export function PlaylistItems({ items, onMove, onRemove }: PlaylistItemsProps) {
   const select = usePresentationsStore((state) => state.select)
+  const selectedId = usePresentationsStore((state) => state.selectedId)
 
   return (
     <ol className="list">
       {items.map((item) => (
         <li key={item.id} className="playlist-item">
-          <button type="button" className="list-item playlist-item-title" onClick={() => select(item.presentationId)}>
+          <button
+            type="button"
+            className="list-item playlist-item-title"
+            aria-current={item.presentationId === selectedId}
+            onClick={() => select(item.presentationId)}
+          >
             {item.title}
           </button>
           {MOVES.map(({ direction, icon }) => (

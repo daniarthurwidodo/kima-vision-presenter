@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Media } from '../../../../shared/api'
 import { attempt } from '../../shared/attempt'
 import { useLiveStore } from '../../shared/liveStore'
+import { useViewStore } from '../../shared/viewStore'
 
 export function useMedia() {
   const [media, setMedia] = useState<Media[]>([])
   const [errorMessage, setErrorMessage] = useState('')
+  const isOpen = useViewStore((state) => state.isMediaOpen)
   const liveMediaId = useLiveStore((state) => state.live.background?.mediaId)
   const showBackground = useLiveStore((state) => state.showBackground)
 
@@ -23,6 +25,7 @@ export function useMedia() {
   }, [run])
 
   return {
+    isOpen,
     media,
     errorMessage,
     liveMediaId,

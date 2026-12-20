@@ -4,6 +4,7 @@ import '@fontsource/poppins/600.css'
 import 'typicons.font/src/font/typicons.css'
 import { APP_THEME } from '../shared/theme'
 import { useThemeStore } from '../shared/themeStore'
+import '../shared/palette.css'
 import './splash.css'
 
 // Sets what Radix's <Theme> would set, so the splash uses the app palette without React.

@@ -1,23 +1,30 @@
-import { Button, Flex } from '@radix-ui/themes'
 import { LAYERS } from '../../../../shared/api'
 import { useClear } from './useClear'
 
 const BUTTONS = [
-  { layer: LAYERS.all, label: 'Clear all', key: 'F1' },
-  { layer: LAYERS.text, label: 'Clear text', key: 'F2' },
-  { layer: LAYERS.background, label: 'Clear background', key: 'F3' }
+  { layer: LAYERS.all, label: 'Clear all', key: 'F1', icon: 'typcn-times' },
+  { layer: LAYERS.text, label: 'Clear text', key: 'F2', icon: 'typcn-document-text' },
+  { layer: LAYERS.background, label: 'Clear background', key: 'F3', icon: 'typcn-image' }
 ]
 
 export function ClearControls() {
-  const clear = useClear()
+  const { clear, activeLayers } = useClear()
 
   return (
-    <Flex gap="2" wrap="wrap">
-      {BUTTONS.map(({ layer, label, key }) => (
-        <Button key={layer} size="1" variant="soft" color="red" title={key} onClick={() => void clear(layer)}>
-          {label}
-        </Button>
+    <div className="clear-strip">
+      {BUTTONS.map(({ layer, label, key, icon }) => (
+        <button
+          key={layer}
+          type="button"
+          className={layer === LAYERS.all ? 'clear-button clear-all' : 'clear-button'}
+          aria-label={label}
+          title={`${label} (${key})`}
+          data-active={activeLayers[layer]}
+          onClick={() => void clear(layer)}
+        >
+          <span className={`typcn ${icon}`} aria-hidden="true" />
+        </button>
       ))}
-    </Flex>
+    </div>
   )
 }

@@ -1,0 +1,34 @@
+/* The only place with colour values. Sampled from a ProPresenter screenshot; light values are our own. */
+.radix-themes {
+  --app-toolbar: #e9e9ec;
+  --app-sidebar: #e1e1e4;
+  --app-list: #f1f1f3;
+  --app-stage: #fbfbfc;
+  --app-header: #dadade;
+  --app-border: #c4c4c9;
+  --app-selection: #2458ca;
+  --app-on-selection: #fff;
+  --app-active-row: #c9c9ce;
+  --app-live: #f1a33b;
+  --app-on: #30b350;
+  --group-none: #6b6b6b;
+  --group-intro: #4d6b3a;
+  --group-verse: #3069ad;
+  --group-prechorus: #8a2a86;
+  --group-chorus: #a52448;
+  --group-bridge: #490d82;
+  --group-tag: #1f7a78;
+  --group-outro: #6b5433;
+  --accent-9: #3478f7;
+}
+
+.radix-themes.dark {
+  --app-toolbar: #535357;
+  --app-sidebar: #464646;
+  --app-list: #2f2f2f;
+  --app-stage: #1e1e1e;
+  --app-header: #121212;
+  --app-border: #1e1e1e;
+  --app-active-row: #585858;
+  --color-background: #1e1e1e;
+}

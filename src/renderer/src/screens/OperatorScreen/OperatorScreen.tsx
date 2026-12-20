@@ -1,4 +1,3 @@
-import { AppHeader } from '../../components/AppHeader/AppHeader'
 import { AppInfoStatus } from '../../components/AppInfoStatus/AppInfoStatus'
 import { ClearControls } from '../../components/ClearControls/ClearControls'
 import { LibraryPanel } from '../../components/LibraryPanel/LibraryPanel'
@@ -8,6 +7,8 @@ import { OutputSelector } from '../../components/OutputSelector/OutputSelector'
 import { PlaylistPanel } from '../../components/PlaylistPanel/PlaylistPanel'
 import { SlideEditor } from '../../components/SlideEditor/SlideEditor'
 import { SlideGrid } from '../../components/SlideGrid/SlideGrid'
+import { SlideSizeSlider } from '../../components/SlideSizeSlider/SlideSizeSlider'
+import { Toolbar } from '../../components/Toolbar/Toolbar'
 import './operatorScreen.css'
 import { useShortcuts } from './useShortcuts'
 
@@ -16,9 +17,7 @@ export function OperatorScreen() {
 
   return (
     <div className="operator">
-      <div className="operator-header">
-        <AppHeader />
-      </div>
+      <Toolbar />
       <aside className="operator-left">
         <LibraryPanel />
         <PlaylistPanel />
@@ -26,18 +25,19 @@ export function OperatorScreen() {
       <main className="operator-center">
         <SlideEditor />
         <SlideGrid />
+        <SlideSizeSlider />
       </main>
       <aside className="operator-right">
-        <LivePreview />
-        <ClearControls />
+        <div className="preview-row">
+          <LivePreview />
+          <ClearControls />
+        </div>
         <OutputSelector />
+        <footer className="status">
+          <AppInfoStatus />
+        </footer>
       </aside>
-      <div className="operator-bottom">
-        <MediaStrip />
-      </div>
-      <footer className="operator-footer">
-        <AppInfoStatus />
-      </footer>
+      <MediaStrip />
     </div>
   )
 }

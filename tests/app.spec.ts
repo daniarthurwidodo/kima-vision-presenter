@@ -17,7 +17,7 @@ test('app opens, reads SQLite and creates its files', async () => {
     for (const animated of [window.locator('header'), window.getByText(/Electron \d+/)]) {
       await expect(animated).toHaveAttribute('style', /opacity: 1/)
     }
-    await expect(window.locator('.radix-themes')).toHaveAttribute('data-accent-color', 'indigo')
+    await expect(window.locator('.radix-themes')).toHaveAttribute('data-accent-color', 'blue')
     await expect(window.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /Poppins/)
     const loadedFonts = await window.evaluate(async () => {
       await document.fonts.ready

@@ -71,6 +71,12 @@ A feature lives in `src/main/modules/<feature>/`, as in `appInfo`:
 - The applied version is SQLite's `user_version`. Each migration runs in a transaction.
 - Deleting sets `deleted_at`; queries filter `deleted_at IS NULL`.
 
+### Operator layout
+
+Modelled on ProPresenter's main window: toolbar; library and playlists on the left; slides in the middle; live preview, clear strip and screens on the right; media bin under the left two. Grid areas are in `screens/OperatorScreen/operatorScreen.css`. Copy the workflow and layout only, never ProPresenter's logo, icons or artwork. Add a control only when it does something.
+
+On macOS the toolbar is also the title bar: it drags the window, so anything clickable in it needs `-webkit-app-region: no-drag`.
+
 ### Splash screen
 
 `src/renderer/splash.html` is a second, plain page (no React, no preload). `src/main/core/splash.ts` updates its progress bar; the steps are `STARTUP_STEPS` in `src/main/index.ts`. A new startup step gets an entry there. It stays up for at least `MIN_VISIBLE_MS`. In tests, use `runApp` from `tests/support/app.ts`; `firstWindow()` is the splash.
@@ -100,12 +106,12 @@ Each component lives in `src/renderer/src/components/<Component>/` with everythi
 | `use<Name>.ts`   | Stateful logic for the component                           |
 | `<name>Store.ts` | Zustand store, when state is shared |
 
-- Add only the files a component needs. `AppHeader` is a single file.
+- Add only the files a component needs. `ThemeToggle` is a single file.
 - A component reaches `window.appApi` through its hook or a store, never in markup. Wrap calls in `shared/attempt.ts` so failures show a message.
 - When a second component needs a hook or store, move it to `src/renderer/src/shared/`.
 - Handle loading and error states before showing data.
-- Use Radix Themes components and its color and space props. No hard-coded colors; CSS uses Radix variables such as `var(--accent-9)`.
-- The palette is in `src/renderer/src/shared/theme.ts`. Dark is the default; the light mode choice is saved in `localStorage` by `shared/themeStore.ts`. Check new UI in both.
+- Use Radix Themes components and its color and space props. Colours live in `shared/palette.css` (light and dark); other CSS uses those `--app-*` and `--group-*` variables or Radix ones such as `var(--accent-9)`. Slide output black and white are the exception.
+- Radix theme choices are in `shared/theme.ts`. Dark is the default; the light mode choice is saved in `localStorage` by `shared/themeStore.ts`. Check new UI in both.
 - The build's Content Security Policy blocks injected `<style>` tags. Radix overlays (Dialog, Select, Dropdown) inject them to lock scrolling, so test those in a built app and adjust the policy in `electron.vite.config.ts` when first adding one.
 - Animate with Motion (`motion/react`). Shared animation settings go in `src/renderer/src/shared/`. `App.tsx` sets `reducedMotion="user"`; keep it.
 
